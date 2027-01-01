@@ -33,7 +33,7 @@ function RecipeColor.InstallXLootHook()
 						local itemid = GetFromLink(link)
 						if itemid ~= -1 then
 							local _, _, _, _, itemclass = GetItemInfo(itemid)
-							if itemclass == "Recipe" then
+							if itemclass == RecipeColor.RECIPE_CLASS then
 								RecipeColor_ScanTooltip:SetOwner(WorldFrame, "ANCHOR_NONE")
 								RecipeColor_ScanTooltip:ClearLines()
 								RecipeColor_ScanTooltip:SetLootItem(slot)
@@ -41,7 +41,7 @@ function RecipeColor.InstallXLootHook()
 									local line = getglobal("RecipeColor_ScanTooltipTextLeft" .. i)
 									if not line then break end
 									local text = line:GetText()
-									if text and string.find(text, "Already known") then
+									if text and string.find(text, ITEM_SPELL_KNOWN, 1, true) then
 										SetItemButtonTextureVertexColor(button, 0, 1, 0)
 										break
 									end
@@ -58,13 +58,13 @@ end
 function RecipeColor.InitCompat(isKnownRecipeFn, getFromLinkFn, hookGlobalFn)
 	IsKnownRecipe = isKnownRecipeFn
 	GetFromLink   = getFromLinkFn
-	HookGlobal    = hookGlobalFn
+	HookGlobal	  = hookGlobalFn
 
 	isBagnon   = IsAddOnLoaded("Bagnon") or IsAddOnLoaded("Bagnon_Core")
 	isOneBag   = (OneCore ~= nil)
 	isEngBags  = IsAddOnLoaded("EngInventory") or IsAddOnLoaded("EngBags")
 	isAllInOne = IsAddOnLoaded("AllInOneInventory")
-	isPfUI     = IsAddOnLoaded("pfUI")
+	isPfUI	   = IsAddOnLoaded("pfUI")
 	isXLoot    = IsAddOnLoaded("XLoot")
 
 	-- Bagnon
@@ -136,7 +136,7 @@ function RecipeColor.InitCompat(isKnownRecipeFn, getFromLinkFn, hookGlobalFn)
 									local itemid = GetFromLink(link)
 									if itemid ~= -1 then
 										local _, _, _, _, itemclass = GetItemInfo(itemid)
-										if itemclass == "Recipe" and IsKnownRecipe(bagID, slotID) then
+										if itemclass == RecipeColor.RECIPE_CLASS and IsKnownRecipe(bagID, slotID) then
 											SetItemButtonTextureVertexColor(button, 0, 1, 0)
 										end
 									end
@@ -180,7 +180,7 @@ function RecipeColor.InitCompat(isKnownRecipeFn, getFromLinkFn, hookGlobalFn)
 						local button = bagFrame[slot]
 						if button and button:IsShown() and button.itemId then
 							local _, _, _, _, itemclass = GetItemInfo(button.itemId)
-							if itemclass == "Recipe" then
+							if itemclass == RecipeColor.RECIPE_CLASS then
 								RecipeColor_ScanTooltip:SetOwner(WorldFrame, "ANCHOR_NONE")
 								RecipeColor_ScanTooltip:ClearLines()
 								RecipeColor_ScanTooltip:SetHyperlink(button.itemId)
@@ -189,7 +189,7 @@ function RecipeColor.InitCompat(isKnownRecipeFn, getFromLinkFn, hookGlobalFn)
 									local line = getglobal("RecipeColor_ScanTooltipTextLeft" .. i)
 									if not line then break end
 									local text = line:GetText()
-									if text and string.find(text, "Already known") then
+									if text and string.find(text, ITEM_SPELL_KNOWN, 1, true) then
 										known = true
 										break
 									end
@@ -225,7 +225,7 @@ function RecipeColor.InitCompat(isKnownRecipeFn, getFromLinkFn, hookGlobalFn)
 				local bagnum = btnData["bagnum"]
 				local slotnum = btnData["slotnum"]
 				local itm = EngInventory_item_cache[bagnum] and EngInventory_item_cache[bagnum][slotnum]
-				if itm and itm["itemlink"] and itm["itemtype"] == "Recipe" then
+				if itm and itm["itemlink"] and itm["itemtype"] == RecipeColor.RECIPE_CLASS then
 					if IsKnownRecipe(bagnum, slotnum) then
 						local iconTexture = getglobal(frameName .. "IconTexture")
 						if iconTexture then
@@ -249,7 +249,7 @@ function RecipeColor.InitCompat(isKnownRecipeFn, getFromLinkFn, hookGlobalFn)
 			HookGlobal("EngBank_UpdateButton", function(itemframe, itm)
 				origBank(itemframe, itm)
 				if not itm or not itm["itemlink"] then return end
-				if itm["itemtype"] ~= "Recipe" then return end
+				if itm["itemtype"] ~= RecipeColor.RECIPE_CLASS then return end
 				if IsKnownRecipe(itm["bagnum"], itm["slotnum"]) then
 					local iconTexture = getglobal(itemframe:GetName() .. "IconTexture")
 					if iconTexture then
@@ -292,7 +292,7 @@ function RecipeColor.InitCompat(isKnownRecipeFn, getFromLinkFn, hookGlobalFn)
 							local itemid = GetFromLink(link)
 							if itemid ~= -1 then
 								local _, _, _, _, itemclass = GetItemInfo(itemid)
-								if itemclass == "Recipe" then
+								if itemclass == RecipeColor.RECIPE_CLASS then
 									RecipeColor_ScanTooltip:SetOwner(WorldFrame, "ANCHOR_NONE")
 									RecipeColor_ScanTooltip:ClearLines()
 									RecipeColor_ScanTooltip:SetLootItem(lootSlot)
@@ -300,7 +300,7 @@ function RecipeColor.InitCompat(isKnownRecipeFn, getFromLinkFn, hookGlobalFn)
 										local line = getglobal("RecipeColor_ScanTooltipTextLeft" .. i)
 										if not line then break end
 										local text = line:GetText()
-										if text and string.find(text, "Already known") then
+										if text and string.find(text, ITEM_SPELL_KNOWN, 1, true) then
 											slot.icon:SetVertexColor(0, 1, 0)
 											break
 										end
@@ -332,7 +332,7 @@ function RecipeColor.InitCompat(isKnownRecipeFn, getFromLinkFn, hookGlobalFn)
 			local itemid = GetFromLink(link)
 			if itemid == -1 then return end
 			local _, _, _, _, itemclass = GetItemInfo(itemid)
-			if itemclass ~= "Recipe" then return end
+			if itemclass ~= RecipeColor.RECIPE_CLASS then return end
 			if IsKnownRecipe(bag, slot) then
 				SetItemButtonTextureVertexColor(frame, 0, 1, 0)
 			end
@@ -427,7 +427,7 @@ function RecipeColor.InitCompat(isKnownRecipeFn, getFromLinkFn, hookGlobalFn)
 			local function EV_ColorMerchantSlots()
 				if not MerchantFrame:IsVisible() then return end
 				for i = 1, MERCHANT_ITEMS_PER_PAGE do
-					local itemButton     = getglobal("MerchantItem" .. i .. "ItemButton")
+					local itemButton	 = getglobal("MerchantItem" .. i .. "ItemButton")
 					local merchantButton = getglobal("MerchantItem" .. i)
 					if itemButton and merchantButton then
 						local idx = itemButton:GetID()
@@ -469,7 +469,7 @@ function RecipeColor.InitCompat(isKnownRecipeFn, getFromLinkFn, hookGlobalFn)
 				end
 			end
 			origGuda(button, bagID, slotID, itemData, isBank, otherCharName, matchesFilter, isReadOnly)
-			if itemclass == "Recipe" and button.hasItem
+			if itemclass == RecipeColor.RECIPE_CLASS and button.hasItem
 					and not button.isReadOnly and not button.otherChar then
 				if button.unusableOverlay and button.unusableOverlay:IsShown() then
 					-- Only recolor if actually known — a genuinely unusable recipe stays red.
@@ -508,7 +508,7 @@ function RecipeColor:AddOnCore_SetAddon(slot, object)
 				local itemid = GetFromLink(GetContainerItemLink(bagn, slotn))
 				if itemid ~= -1 then
 					local _, _, _, _, itemclass = GetItemInfo(itemid)
-					if itemclass == "Recipe" and IsKnownRecipe(bagn, slotn) then
+					if itemclass == RecipeColor.RECIPE_CLASS and IsKnownRecipe(bagn, slotn) then
 						SetItemButtonTextureVertexColor(getglobal(item:GetName()), 0, 1, 0)
 					end
 				end
@@ -520,7 +520,7 @@ function RecipeColor:AddOnCore_SetAddon(slot, object)
 				local itemid = GetFromLink(GetContainerItemLink(bagn, slotn))
 				if itemid ~= -1 then
 					local _, _, _, _, itemclass = GetItemInfo(itemid)
-					if itemclass == "Recipe" and IsKnownRecipe(bagn, slotn) then
+					if itemclass == RecipeColor.RECIPE_CLASS and IsKnownRecipe(bagn, slotn) then
 						SetItemButtonTextureVertexColor(getglobal(slot:GetName()), 0, 1, 0)
 					end
 				end
@@ -565,7 +565,7 @@ function RecipeColor.OnCompatEvent(event, arg1)
 								local itemid = GetFromLink(link)
 								if itemid ~= -1 then
 									local _, _, _, _, itemclass = GetItemInfo(itemid)
-									if itemclass == "Recipe" and IsKnownRecipe(bagID, slotID) then
+									if itemclass == RecipeColor.RECIPE_CLASS and IsKnownRecipe(bagID, slotID) then
 										SetItemButtonTextureVertexColor(button, 0, 1, 0)
 									end
 								end

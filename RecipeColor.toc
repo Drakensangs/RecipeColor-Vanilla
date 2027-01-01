@@ -1,6 +1,7 @@
 ## Title: |cff3fcf26Recipe|rColor
 ## Interface: 11200
-## Version: 1.5
+## Version: 1.6
+## IconTexture: Interface\Icons\inv_scroll_06
 ## Notes: Colors known recipes green in bags, bank, mailbox, inbox, trade, loot & merchant frames.
 
 RecipeColor.lua
